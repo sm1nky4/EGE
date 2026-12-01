@@ -11,7 +11,7 @@ for p in permutations('АБВГДЕЖИ'):
         print(*p)
 
 
-answer = 17
+answer = 15
 
 #
 
