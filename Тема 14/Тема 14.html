@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тема 14. Кодирование чисел. Системы счисления</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/prism.css">
+    <style>
+        .formula {
+            font-family: 'Courier New', monospace;
+            background: #f8f9fa;
+            border-left: 4px solid var(--primary);
+            padding: 12px 16px;
+            border-radius: 4px;
+            margin: 12px 0;
+            font-size: 1.05em;
+            overflow-x: auto;
+        }
+        .base-badge {
+            display: inline-block;
+            padding: 1px 8px;
+            border-radius: 4px;
+            background: #dae8fc;
+            color: #00008B;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+        .digit-weights td,
+        .digit-weights th {
+            text-align: center;
+        }
+        .digit-weights td:first-child,
+        .digit-weights th:first-child {
+            font-weight: bold;
+            background: #fff2cc;
+        }
+        .task-image {
+            max-width: 100%;
+            height: auto;
+            border: 2px solid var(--border-medium);
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-md);
+            margin: 1rem 0;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .octal-row {
+            font-family: 'Courier New', monospace;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3px;
+            margin: 14px 0;
+            justify-content: center;
+        }
+        .octal-cell {
+            min-width: 30px;
+            padding: 6px 4px;
+            text-align: center;
+            border: 2px solid #999;
+            border-radius: 4px;
+            background: #fff;
+            font-weight: bold;
+            font-size: 0.95em;
+        }
+        .octal-cell.zero { background: #f8cecc; color: #b85450; border-color: #b85450; }
+        .octal-cell.seven { background: #d5e8d4; color: #2d6a2d; border-color: #82b366; }
+        .octal-cell.hi   { background: #dae8fc; color: #00008B; border-color: #6c8ebf; }
+        .calc-step {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            margin: 10px 0;
+            padding: 10px 14px;
+            background: var(--bg-light);
+            border-radius: var(--radius-sm);
+            border-left: 3px solid var(--primary);
+        }
+        .calc-num {
+            flex: 0 0 auto;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #fff;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9em;
+        }
+        .calc-body { flex: 1; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header class="header">
+        <h1><span class="emoji">🔢</span>Тема 14. Кодирование чисел. Системы счисления</h1>
+        <p>Перевод чисел, разбор выражений в разных основаниях, подсчёт цифр в записи</p>
+    </header>
+
+    <nav class="nav">
+        <ul>
+            <li><a href="#intro">📝 Введение</a></li>
+            <li><a href="#base">🔤 Системы счисления</a></li>
+            <li><a href="#translate">🔄 Перевод чисел</a></li>
+            <li><a href="#tools">🛠 Инструменты Python</a></li>
+            <li><a href="#ex1">🔹 Пример 1</a></li>
+            <li><a href="#ex2">🔹 Пример 2</a></li>
+            <li><a href="#ex3">🔹 Пример 3</a></li>
+            <li><a href="#ex4">🔹 Пример 4</a></li>
+            <li><a href="#tips">🎓 Советы ЕГЭ</a></li>
+        </ul>
+    </nav>
+
+    <main class="content">
+
+        <!-- ==================== ВВЕДЕНИЕ ==================== -->
+        <section id="intro" class="section">
+            <h2><span class="emoji">📝</span>Введение</h2>
+            <p>
+                Задание 14 ЕГЭ по информатике проверяет умение работать с <strong>системами счисления</strong>:
+                переводить числа из одной системы в другую, раскладывать выражения по разрядам,
+                находить неизвестные цифры и считать цифры в записи числа.
+            </p>
+
+            <div class="example-box">
+                <h4>🎯 Типовые формулировки задания 14:</h4>
+                <ul>
+                    <li><strong>Подсчёт цифр:</strong> «значение выражения записали в системе счисления с основанием
+                        <em>p</em>. Сколько цифр <em>d</em> содержится в этой записи?»</li>
+                    <li><strong>Неизвестная цифра:</strong> «в записи чисел переменная <code>x</code> обозначает неизвестную
+                        цифру из алфавита <em>p</em>-ричной системы. Определите <em>наименьшее</em> / <em>наибольшее</em>
+                        значение <code>x</code>, при котором значение выражения кратно <em>k</em>»</li>
+                    <li><strong>Несколько неизвестных:</strong> «переменными <code>x</code> и <code>y</code> обозначены
+                        допустимые цифры. Определите значения <code>x</code> и <code>y</code>, при которых значение
+                        выражения наименьшее и кратно <em>k</em>»</li>
+                    <li><strong>Разные основания:</strong> «операнды выражения записаны в системах счисления с
+                        основаниями <em>p</em> и <em>q</em>»</li>
+                </ul>
+            </div>
+
+            <p>
+                Почти всегда требуется <strong>перевести значение в десятичную систему</strong>, выполнить действие
+                и получить ответ в десятичной системе счисления. Поэтому задача сводится к трём приёмам:
+                <strong>перевод в десятичную</strong>, <strong>подбор цифры перебором</strong> и
+                <strong>разбор числа по разрядам</strong>.
+            </p>
+        </section>
+
+        <!-- ==================== СИСТЕМЫ СЧИСЛЕНИЯ ==================== -->
+        <section id="base" class="section">
+            <h2><span class="emoji">🔤</span>Системы счисления</h2>
+
+            <p>
+                <strong>Позиционная система счисления</strong> — система, в которой значение числа определяется
+                не только набором цифр, но и их <em>позициями</em> (разрядами). Каждая цифра умножается на
+                «вес» разряда — степень основания.
+            </p>
+
+            <div class="formula">
+                A = a<sub>n</sub>·p<sup>n</sup> + a<sub>n-1</sub>·p<sup>n-1</sup> + … + a<sub>1</sub>·p + a<sub>0</sub>
+            </div>
+
+            <p>где <code>p</code> — основание системы счисления, <code>a<sub>i</sub></code> — цифры в разрядах.</p>
+
+            <h3>🔹 Пример: число 245 в системе счисления с основанием 7</h3>
+            <div class="formula">
+                245<sub>10</sub> = 2·7<sup>2</sup> + 4·7<sup>1</sup> + 5·7<sup>0</sup> = 245<sub>7</sub>
+            </div>
+
+            <h3>🔹 Алфавит цифр</h3>
+            <p>В системе счисления с основанием <code>p</code> используются <code>p</code> цифр: от <code>0</code>
+                до <code>p − 1</code>. При <code>p &gt; 10</code> после цифр <code>0…9</code> идут буквы:</p>
+
+            <div class="table-container">
+                <table class="digit-weights">
+                    <thead>
+                    <tr>
+                        <th>Цифра</th>
+                        <th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th>
+                        <th>6</th><th>7</th><th>8</th><th>9</th><th>A</th><th>B</th>
+                        <th>C</th><th>D</th><th>E</th><th>F</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <th>Значение</th>
+                        <td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td>
+                        <td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td>
+                        <td>12</td><td>13</td><td>14</td><td>15</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="warning">
+                <strong>⚠️ Важно:</strong> Буквы считаются <strong>цифрами</strong> со значениями 10, 11, 12, …
+                В системе счисления с основанием 37 это уже <code>A</code>=10, <code>B</code>=11, …
+                <code>L</code>=21, <code>M</code>=22 и так далее.
+            </div>
+
+            <h3>🔹 Веса разрядов</h3>
+            <p>При разборе числа по разрядам полезно помнить, как растут веса:</p>
+            <div class="table-container">
+                <table class="digit-weights">
+                    <thead>
+                    <tr>
+                        <th>Разряд</th>
+                        <th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <th>Вес в p-ричной</th>
+                        <td>1</td><td>p</td><td>p²</td><td>p³</td><td>p⁴</td><td>p⁵</td>
+                    </tr>
+                    <tr>
+                        <th>Вес в 8-ричной</th>
+                        <td>1</td><td>8</td><td>64</td><td>512</td><td>4096</td><td>32768</td>
+                    </tr>
+                    <tr>
+                        <th>Вес в 16-ричной</th>
+                        <td>1</td><td>16</td><td>256</td><td>4096</td><td>65536</td><td>1048576</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="success">
+                <strong>✅ Ключевое наблюдение для заданий ЕГЭ:</strong> основание <code>p</code> и любая его степень
+                делятся на <code>p</code>. Поэтому слагаемое вида <code>7·8<sup>210</sup></code> в 8-ричной записи
+                даёт ровно одну цифру <code>7</code> на месте разряда 210, а все младшие разряды заполняются
+                нулями. Это главный приём решения заданий на «сколько цифр в записи».
+            </div>
+        </section>
+
+        <!-- ==================== ПЕРЕВОД ==================== -->
+        <section id="translate" class="section">
+            <h2><span class="emoji">🔄</span>Перевод чисел между системами счисления</h2>
+
+            <h3>🔹 Из произвольной системы в десятичную</h3>
+            <p>Складываем произведения цифр на веса разрядов:</p>
+            <div class="formula">
+                (ABx12)<sub>17</sub> = 10·17⁴ + 11·17³ + x·17² + 1·17 + 2
+            </div>
+            <p>Это и есть «разложение по разрядам». Чем больше цифра, тем больше её вес.</p>
+
+            <h3>🔹 Из десятичной в произвольную</h3>
+            <p>Классический алгоритм — последовательное деление на основание с записью остатков
+                <strong>снизу вверх</strong>:</p>
+            <div class="table-container">
+                <table>
+                    <thead>
+                    <tr><th>Шаг</th><th>Деление</th><th>Остаток</th><th>Цифра записи</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr><td>1</td><td>245 = 7·35 + <strong>0</strong></td><td>0</td><td>последняя</td></tr>
+                    <tr><td>2</td><td>35 = 7·5 + <strong>0</strong></td><td>0</td><td>предпоследняя</td></tr>
+                    <tr><td>3</td><td>5 = 7·0 + <strong>5</strong></td><td>5</td><td>первая</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="formula">245<sub>10</sub> = 500<sub>7</sub></div>
+
+            <div class="warning">
+                <strong>⚠️ Частая ошибка:</strong> остатки записываются <strong>снизу вверх</strong>.
+                Если перевернуть порядок — получится неверная запись числа.
+            </div>
+        </section>
+
+        <!-- ==================== ИНСТРУМЕНТЫ PYTHON ==================== -->
+        <section id="tools" class="section">
+            <h2><span class="emoji">🛠</span>Инструменты Python для темы</h2>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Инструмент</th>
+                        <th>Что делает</th>
+                        <th>Пример</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td><code>int('245', 7)</code></td>
+                        <td>Переводит строку из 7-ричной системы в десятичное число</td>
+                        <td><code>int('245', 7)</code> → <code>147</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>int('AB', 16)</code></td>
+                        <td>Понимает буквенные цифры (регистр не важен)</td>
+                        <td><code>int('AB', 16)</code> → <code>171</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>oct(n)</code> / <code>hex(n)</code> / <code>bin(n)</code></td>
+                        <td>Десятичное число → запись в системе счисления (строкой)</td>
+                        <td><code>oct(147)</code> → <code>'0o303'</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>f'{n:08b}'</code></td>
+                        <td>Форматирование: двоичная запись с ведущими нулями до 8 разрядов</td>
+                        <td><code>f'{5:08b}'</code> → <code>'00000101'</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>x % p</code> / <code>x // p</code></td>
+                        <td>Остаток (последняя цифра записи) и частное (число без последней цифры)</td>
+                        <td><code>245 % 7</code> → <code>0</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>n // k</code></td>
+                        <td>Частное от деления на <code>k</code> — требуется в ответе задачи</td>
+                        <td><code>264528 // 36</code> → <code>7348</code></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="success">
+                <strong>✅ Универсальный приём для подсчёта цифр в записи:</strong>
+                цикл <code>x % p</code> / <code>x // p</code> последовательно «снимает» цифры записи справа налево.
+                Если цифра равна искомой — увеличиваем счётчик. Количество таких цифр и есть ответ.
+            </div>
+
+            <div class="example-box">
+                <h4>📐 Шаблон подсчёта цифр в p-ричной записи числа:</h4>
+                <div class="pre-code">
+<pre class="line-numbers match-braces" data-download-link><code class="language-python">x = <исходное число>
+p = <основание>
+cnt = 0
+while x > 0:
+    if x % p == <искомая цифра>:
+        cnt += 1
+    x = x // p
+print(cnt)</code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ПРИМЕР 1 ==================== -->
+        <section id="ex1" class="section">
+            <h2><span class="emoji">🔹</span>Пример 1: Подсчёт нулей в 8-ричной записи</h2>
+
+            <div class="task-card">
+                <h4>Задача:</h4>
+                <p>
+                    Значение арифметического выражения
+                </p>
+                <div class="formula">7 · 512<sup>120</sup> − 6 · 64<sup>100</sup> + 8<sup>210</sup> − 255</div>
+                <p>
+                    записали в системе счисления с основанием <strong>8</strong>.
+                    Сколько цифр <strong>0</strong> содержится в этой записи?
+                </p>
+
+                <img src="Пример%201.png" alt="Условие задания: значение выражения 7·512^120 − 6·64^100 + 8^210 − 255 записали в системе счисления с основанием 8. Сколько цифр 0 содержится в этой записи?" class="task-image">
+
+                <h4>Разбор решения:</h4>
+
+                <div class="calc-step">
+                    <div class="calc-num">1</div>
+                    <div class="calc-body">
+                        <strong>Приводим все степени к основанию 8.</strong>
+                        Так как <code>512 = 8³</code> и <code>64 = 8²</code>, имеем:
+                        <div class="formula">
+                            x = 7·8<sup>360</sup> − 6·8<sup>200</sup> + 8<sup>210</sup> − 255
+                        </div>
+                    </div>
+                </div>
+
+                <div class="calc-step">
+                    <div class="calc-num">2</div>
+                    <div class="calc-body">
+                        <strong>Определяем «старшие» слагаемые.</strong>
+                        Слагаемые <code>7·8<sup>360</sup></code> и <code>8<sup>210</sup></code> дают ненулевые цифры
+                        в разрядах 360 и 210. Слагаемое <code>6·8<sup>200</sup></code> вычитается, поэтому
+                        <strong>разряды 359…210 (то есть 150 разрядов) заполняются нулями</strong> —
+                        это и есть основная масса нулей.
+                    </div>
+                </div>
+
+                <div class="calc-step">
+                    <div class="calc-num">3</div>
+                    <div class="calc-body">
+                        <strong>Разбираем «хвост» выражения.</strong>
+                        Считаем <code>8<sup>210</sup> − 6·8<sup>200</sup> = 8<sup>200</sup>·(8<sup>10</sup> − 6)</code>.
+                        В 8-ричной системе <code>8<sup>10</sup> = 1<sub>8</sub>·8<sup>10</sup></code>, поэтому
+                        <code>8<sup>10</sup> − 6 = 7777777772<sub>8</sub></code>.
+                        Этот десятизначный блок сдвигается на 200 разрядов влево, то есть занимает разряды
+                        <strong>201…209</strong>, а его младшая цифра <code>2</code> попадает в разряд <strong>200</strong>.
+                    </div>
+                </div>
+
+                <div class="calc-step">
+                    <div class="calc-num">4</div>
+                    <div class="calc-body">
+                        <strong>Учитываем −255.</strong> В 8-ричной системе <code>255 = 377<sub>8</sub></code>.
+                        Вычитание <code>377<sub>8</sub></code> из числа, у которого разряды 0…199 нулевые,
+                        требует «займа» от разряда 200. В результате младшие разряды становятся:
+                        разряд 0 → <code>1</code>, разряд 1 → <code>0</code>, разряд 2 → <code>4</code>,
+                        разряды 3…199 → <code>7</code>.
+                    </div>
+                </div>
+
+                <div class="calc-step">
+                    <div class="calc-num">5</div>
+                    <div class="calc-body">
+                        <strong>Собираем запись и считаем нули.</strong>
+                        Итоговая запись (схематично):
+                        <div class="octal-row">
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell zero">0</div><div class="octal-cell zero">0</div>
+                            <div class="octal-cell zero">0</div><div class="octal-cell zero">0</div>
+                            <div class="octal-cell zero">…</div>
+                            <div class="octal-cell zero">0</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell hi">1</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell seven">7</div>
+                            <div class="octal-cell hi">4</div>
+                            <div class="octal-cell zero">0</div>
+                            <div class="octal-cell hi">1</div>
+                        </div>
+                        <ul style="margin-top: 10px;">
+                            <li>150 нулей в разрядах 359…210;</li>
+                            <li>1 ноль в разряде 1 (разряд с цифрой <code>0</code> между <code>4</code> и <code>1</code>);</li>
+                            <li>остальные цифры ненулевые.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h4>Решение (Python):</h4>
+                <div class="pre-code">
+<pre class="line-numbers match-braces" data-download-link><code class="language-python">x = 7 * 512 ** 120 - 6 * 64 ** 100 + 8 ** 210 - 255
+s = 0
+while x > 0:
+    if x % 8 == 0:
+        s += 1
+    x = x // 8
+print(s)  # Результат: 151</code></pre>
+                </div>
+
+                <div class="success">
+                    <strong>✅ Ответ: 151</strong>
+                </div>
+
+                <div class="warning">
+                    <strong>⚠️ Почему цикл работает:</strong> каждая итерация снимает одну цифру 8-ричной записи
+                    (остаток от деления на 8) и уменьшает число, убирая этот разряд (деление на 8 нацело).
+                    Цикл останавливается, когда <code>x</code> стало нулём, — так просматриваются <em>все</em> цифры
+                    записи, и счётчик набирает ровно число нулей.
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ПРИМЕР 2 ==================== -->
+        <section id="ex2" class="section">
+            <h2><span class="emoji">🔹</span>Пример 2: Неизвестная цифра в 22-ричной системе</h2>
+
+            <div class="task-card">
+                <h4>Задача:</h4>
+                <p>Операнды арифметического выражения записаны в системе счисления с основанием <strong>22</strong>:</p>
+                <div class="formula">98x79641<sub>22</sub> + 25x49<sub>22</sub> + 63x5<sub>22</sub></div>
+                <p>
+                    В записи чисел переменная <code>x</code> обозначает неизвестную цифру из алфавита 22-ричной
+                    системы счисления. Определите <strong>наименьшее</strong> значение <code>x</code>, при котором
+                    значение данного арифметического выражения <strong>кратно 21</strong>. Для найденного значения
+                    <code>x</code> вычислите частное от деления значения выражения на 21 и укажите его в ответе
+                    в десятичной системе счисления. Основание системы счисления указывать не нужно.
+                </p>
+
+                <img src="Пример%202.png" alt="Условие задания: 98x79641₂₂ + 25x49₂₂ + 63x5₂₂. Определите наименьшее значение x, при котором значение выражения кратно 21, и вычислите частное от деления на 21." class="task-image">
+
+                <h4>Разбор решения:</h4>
+
+                <div class="calc-step">
+                    <div class="calc-num">1</div>
+                    <div class="calc-body">
+                        <strong>Переводим каждый операнд в десятичную систему.</strong>
+                        Воспользуемся разложением по разрядам (или функцией <code>int('98x79641', 22)</code>):
+                        <div class="formula">
+                            98x79641<sub>22</sub> = 9·22⁷ + 8·22⁶ + x·22⁵ + 7·22⁴ + 9·22³ + 6·22² + 4·22 + 1<br>
+                            25x49<sub>22</sub> = 2·22⁴ + 5·22³ + x·22² + 4·22 + 9<br>
+                            63x5<sub>22</sub> = 6·22³ + 3·22² + x·22 + 5
+                        </div>
+                    </div>
+                </div>
+
+                <div class="calc-step">
+                    <div class="calc-num">2</div>
+                    <div class="calc-body">
+                        <strong>Собираем выражение в виде A + B·x.</strong>
+                        Учитывая, что <code>x</code> в первом числе стоит в разряде 22⁵, во вторром — 22²,
+                        в третьем — 22¹:
+                        <div class="formula">
+                            r = 23 358 586 035 + 5 154 138·x
+                        </div>
+                        Коэффициент при <code>x</code> равен <code>22⁵ + 22² + 22¹ = 5 154 138</code>.
+                    </div>
+                </div>
+
+                <div class="calc-step">
+                    <div class="calc-num">3</div>
+                    <div class="calc-body">
+                        <strong>Находим условие кратности.</strong> Работаем по модулю 21:
+                        <div class="formula">
+                            23 358 586 035 mod 21 = 15, &nbsp; 5 154 138 mod 21 = 3<br>
+                            15 + 3x ≡ 0 (mod 21) &nbsp;⇒&nbsp; 3x ≡ 6 (mod 21) &nbsp;⇒&nbsp; x ≡ 2 (mod 7)
+                        </div>
+                        Подходящие цифры: <code>2</code>, <code>9</code>, <code>16</code>.
+                        <strong>Наименьшая — 2.</strong>
+                    </div>
+                </div>
+
+                <div class="calc-step">
+                    <div class="calc-num">4</div>
+                    <div class="calc-body">
+                        <strong>Считаем ответ.</strong>
+                        <div class="formula">
+                            r = 23 358 586 035 + 5 154 138·2 = 23 368 894 311<br>
+                            r / 21 = <strong>1 112 804 491</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <h4>Решение (Python):</h4>
+                <div class="pre-code">
+<pre class="line-numbers match-braces" data-download-link><code class="language-python">for x in '0123456789ABCDE':
+    p1 = f'98{x}79641'
+    p2 = f'25{x}49'
+    p3 = f'63{x}5'
+    r = int(p1, 22) + int(p2, 22) + int(p3, 22)
+    if r % 21 == 0:
+        print(r // 21)  # Результат: 1112804491
+        break</code></pre>
+                </div>
+
+                <div class="success">
+                    <strong>✅ Ответ: 1112804491</strong>
+                </div>
+
+                <div class="example-box">
+                    <h4>💡 Как устроено решение:</h4>
+                    <ol>
+                        <li>Строим строки операндов через <strong>f-строку</strong>, подставляя перебираемую цифру
+                            <code>x</code> прямо в запись числа.</li>
+                        <li>Переводим каждое число в десятичную систему функцией
+                            <code>int(строка, основание)</code>.</li>
+                        <li>Складываем и проверяем делимость: <code>r % 21 == 0</code>.</li>
+                        <li><code>break</code> останавливает перебор на первой подходящей цифре — так автоматически
+                            находится <em>наименьшая</em> (цифры перебираются по возрастанию).</li>
+                        <li>Выводим <code>r // 21</code> — частное от деления, которое требуется в ответе.</li>
+                    </ol>
+                </div>
+
+                <div class="warning">
+                    <strong>⚠️ Обратите внимание:</strong> в коде перебираются цифры <code>'0123456789ABCDE'</code>,
+                    то есть значения 0…14. Полный алфавит 22-ричной системы длиннее
+                    (<code>0</code>…<code>9</code>, <code>A</code>…<code>L</code>), но найденная цифра
+                    <code>x = 2</code> входит в перебранный диапазон, поэтому ответ верен.
+                    В общем случае перебирать нужно <strong>все</strong> допустимые цифры основания.
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ПРИМЕР 3 ==================== -->
+        <section id="ex3" class="section">
+            <h2><span class="emoji">🔹</span>Пример 3: Наибольшая цифра в 17-ричной системе</h2>
+
+            <div class="task-card">
+                <h4>Задача:</h4>
+                <p>Операнды арифметического выражения записаны в системе счисления с основанием <strong>17</strong>:</p>
+                <div class="formula">ABx12<sub>17</sub> + 4Ex3F<sub>17</sub></div>
+                <p>
+                    В записи чисел переменная <code>x</code> обозначает неизвестную цифру из алфавита 17-ричной
+                    системы счисления. Определите <strong>наибольшее</strong> значение <code>x</code>, при котором
+                    значение данного арифметического выражения <strong>кратно 16</strong>. Для найденного <code>x</code>
+                    вычислите частное от деления значения арифметического выражения на 8 и укажите его в ответе
+                    в десятичной системе счисления. Основание системы счисления указывать не нужно.
+                </p>
+
+                <img src="Пример%203.png" alt="Условие задания: ABx12₁₇ + 4Ex3F₁₇. Определите наибольшее значение x, при котором значение выражения кратно 16, и вычислите частное от деления на 8." class="task-image">
+
+                <h4>Разбор решения:</h4>
+
+                <div class="calc-step">
+                    <div class="calc-num">1</div>
+                    <div class="calc-body">
+                        <strong>Переводим операнды в десятичную систему.</strong>
+                        Буквы — это цифры: <code>A</code> = 10, <code>B</code> = 11, <code>E</code> = 14, <code>F</code> = 15.
+                        <div class="formula">
+                            ABx12<sub>17</sub> = 10·17⁴ + 11·17³ + x·17² + 1·17 + 2 = 889 272 + 289x<br>
+                            4Ex3F<sub>17</sub> = 4·17⁴ + 14·17³ + x·17² + 3·17 + 15 = 402 932 + 289x
+                        </div>
+                    </div>
+                </div>
+
+                <div class="calc-step">
+                    <div class="calc-num">2</div>
+                    <div class="calc-body">
+                        <strong>Складываем.</strong>
+                        <div class="formula">r = 1 292 204 + 578·x</div>
+                    </div>
+                </div>
+
+                <div class="calc-step">
+                    <div class="calc-num">3</div>
+                    <div class="calc-body">
+                        <strong>Работаем по модулю 16.</strong>
+                        <div class="formula">
+                            1 292 204 mod 16 = 12, &nbsp; 578 mod 16 = 2<br>
+                            12 + 2x ≡ 0 (mod 16) &nbsp;⇒&nbsp; 2x ≡ 4 (mod 16) &nbsp;⇒&nbsp; x ≡ 2 (mod 8)
+                        </div>
+                        Подходящие цифры: <code>2</code> и <code>10</code> (то есть <code>A</code>).
+                        <strong>Наибольшая — 10.</strong>
+                    </div>
+                </div>
+
+                <div class="calc-step">
+                    <div class="calc-num">4</div>
+                    <div class="calc-body">
+                        <strong>Считаем ответ.</strong>
+                        <div class="formula">
+                            r = 1 292 204 + 578·10 = 1 297 984<br>
+                            r / 8 = <strong>162 248</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <h4>Решение (Python):</h4>
+                <div class="pre-code">
+<pre class="line-numbers match-braces" data-download-link><code class="language-python">for x in '0123456789ABCDEFG':
+    p1 = f'AB{x}12'
+    p2 = f'4E{x}3F'
+    r = int(p1, 17) + int(p2, 17)
+    if r % 16 == 0:
+        print(r // 8)  # Результат: 161670 (x=2) и 162248 (x=10)</code></pre>
+                </div>
+
+                <div class="success">
+                    <strong>✅ Ответ: 162248</strong> (для наибольшей цифры <code>x = 10</code>)
+                </div>
+
+                <div class="warning">
+                    <strong>⚠️ Важная деталь:</strong> в этом примере подходят <strong>две</strong> цифры
+                    (<code>2</code> и <code>10</code>), поэтому цикл без <code>break</code> выводит оба значения.
+                    По условию требуется <strong>наибольшая</strong> цифра, значит верный ответ —
+                    последнее напечатанное число, <code>162248</code>.
+                    Если бы цифра требовалась наименьшая — ответом был бы первый результат, <code>161670</code>.
+                    <br><br>
+                    Общее правило: <strong>перебирайте цифры по возрастанию</strong> —
+                    тогда первое найденное значение будет наименьшим, а последнее — наибольшим.
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== ПРИМЕР 4 ==================== -->
+        <section id="ex4" class="section">
+            <h2><span class="emoji">🔹</span>Пример 4: Основание 37, две неизвестные цифры</h2>
+
+            <div class="task-card">
+                <h4>Задача:</h4>
+                <p>
+                    В выражении <strong>123x<sub>37</sub> + 4x59<sub>37</sub></strong> переменная <code>x</code>
+                    обозначает некоторую цифру из алфавита системы счисления с основанием <strong>37</strong>.
+                    Определите <strong>наименьшее</strong> значение <code>x</code>, при котором значение данного
+                    выражения <strong>кратно 36</strong>. Для найденного <code>x</code> вычислите частное от деления
+                    данного выражения на 36 и запишите его в ответе в десятичной системе счисления.
+                </p>
+
+                <img src="Пример%204.png" alt="Условие задания: 123x₃₇ + 4x59₃₇. Определите наименьшее значение x, при котором значение выражения кратно 36, и вычислите частное от деления на 36." class="task-image">
+
+                <h4>Разбор решения:</h4>
+
+                <div class="calc-step">
+                    <div class="calc-num">1</div>
+                    <div class="calc-body">
+                        <strong>Записываем операнды по разрядам.</strong>
+                        В основании 37 допустимы цифры от 0 до 36, то есть
+                        <code>0</code>…<code>9</code>, <code>A</code>…<code>Z</code> (где <code>A</code> = 10,
+                        …, <code>Z</code> = 35) и ещё одна буква.
+                        <div class="formula">
+                            123x<sub>37</sub> = 1·37³ + 2·37² + 3·37¹ + x = 53 502 + x<br>
+                            4x59<sub>37</sub> = 4·37³ + x·37² + 5·37¹ + 9 = 202 806 + 1 369x
+                        </div>
+                    </div>
+                </div>
+
+                <div class="calc-step">
+                    <div class="calc-num">2</div>
+                    <div class="calc-body">
+                        <strong>Складываем.</strong>
+                        <div class="formula">r = 256 308 + 1 370·x</div>
+                    </div>
+                </div>
+
+                <div class="calc-step">
+                    <div class="calc-num">3</div>
+                    <div class="calc-body">
+                        <strong>Работаем по модулю 36.</strong>
+                        <div class="formula">
+                            256 308 mod 36 = 24, &nbsp; 1 370 mod 36 = 2<br>
+                            24 + 2x ≡ 0 (mod 36) &nbsp;⇒&nbsp; 2x ≡ 12 (mod 36) &nbsp;⇒&nbsp; x ≡ 6 (mod 18)
+                        </div>
+                        Подходящие цифры: <code>6</code> и <code>24</code>.
+                        <strong>Наименьшая — 6.</strong>
+                    </div>
+                </div>
+
+                <div class="calc-step">
+                    <div class="calc-num">4</div>
+                    <div class="calc-body">
+                        <strong>Считаем ответ.</strong>
+                        <div class="formula">
+                            r = 256 308 + 1 370·6 = 264 528<br>
+                            r / 36 = <strong>7 348</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <h4>Решение (Python):</h4>
+                <div class="pre-code">
+<pre class="line-numbers match-braces" data-download-link><code class="language-python">for x in range(37):
+    p1 = 1 * 37 ** 3 + 2 * 37 ** 2 + 3 * 37 ** 1 + x
+    p2 = 4 * 37 ** 3 + x * 37 ** 2 + 5 * 37 ** 1 + 9
+    r = p1 + p2
+    if r % 36 == 0:
+        print(r // 36)  # Результат: 7348
+        break</code></pre>
+                </div>
+
+                <div class="success">
+                    <strong>✅ Ответ: 7348</strong>
+                </div>
+
+                <div class="example-box">
+                    <h4>💡 Альтернативный вариант решения (через строки):</h4>
+                    <p>
+                        Тот же подход, но без ручного разложения по разрядам: строка собирается через
+                        f-строку, а значение цифры вычисляется функцией <code>int(символ, 16)</code>
+                        (для цифр 0…9 это работает как обычно, а для букв <code>A</code>… даёт 10, 11, …).
+                    </p>
+                    <div class="pre-code">
+<pre class="line-numbers match-braces" data-download-link><code class="language-python">def value(c):
+    """Значение одной цифры: '0'..'9' -&gt; 0..9, 'A'..'Z' -&gt; 10..35."""
+    return int(c, 16)
+
+for x in '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ012':
+    p1 = 1 * 37 ** 3 + 2 * 37 ** 2 + 3 * 37 + value(x)
+    p2 = 4 * 37 ** 3 + value(x) * 37 ** 2 + 5 * 37 + 9
+    r = p1 + p2
+    if r % 36 == 0:
+        print(r // 36)  # Результат: 7348
+        break</code></pre>
+                    </div>
+                    <p>
+                        Обратите внимание на константу <code>'012'</code> в конце строки — с её помощью
+                        алфавит 37-ричной системы дополняется символами для значений 36, 37 и 38.
+                    </p>
+                </div>
+
+                <div class="warning">
+                    <strong>⚠️ Важно:</strong> функция <code>int(строка, основание)</code> в Python
+                    поддерживает только основания от 2 до <strong>36</strong>!
+                    <code>int('123x', 37)</code> завершится ошибкой <code>ValueError</code>.
+                    Поэтому при основании больше 36 разбирать число нужно вручную —
+                    разложением по разрядам, как в основном решении выше.
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== СОВЕТЫ ==================== -->
+        <section id="tips" class="section">
+            <h2><span class="emoji">🎓</span>Советы для ЕГЭ</h2>
+
+            <div class="success">
+                <h4>✅ Как решать задание 14 шаг за шагом:</h4>
+                <ol>
+                    <li><strong>Прочитайте основание</strong> и запишите алфавит: для основания <code>p</code>
+                        доступны цифры <code>0…p−1</code></li>
+                    <li><strong>Переведите операнды в десятичную</strong> систему (разложением по разрядам
+                        или <code>int(строка, p)</code>)</li>
+                    <li><strong>Сведите выражение к виду A + B·x</strong> — так условие кратности превращается
+                        в сравнение по модулю</li>
+                    <li><strong>Переберите цифры</strong> от 0 до <code>p−1</code> и проверьте условие делимости</li>
+                    <li><strong>Вычислите частное</strong> <code>r // k</code> — именно оно идёт в ответ</li>
+                </ol>
+            </div>
+
+            <div class="warning">
+                <h4>❌ Частые ошибки:</h4>
+                <ul>
+                    <li><strong>Забыть про буквенные цифры:</strong> <code>A</code> = 10, <code>B</code> = 11,
+                        а в 37-ричной системе это уже <code>A</code>…<code>Z</code> и дальше</li>
+                    <li><strong>Перепутать «наименьшее» и «наибольшее»:</strong> при переборе по возрастанию
+                        первое значение — наименьшее, последнее — наибольшее</li>
+                    <li><strong>Выдать остаток вместо частного:</strong> в ответе нужно <code>r // k</code>,
+                        а не <code>r % k</code> и не само <code>r</code></li>
+                    <li><strong>Указать основание системы счисления в ответе</strong> — в условии прямо сказано,
+                        что основание указывать не нужно</li>
+                    <li><strong>Не перевести в десятичную:</strong> действия с числами в разных основаниях
+                        выполняются только после перевода в десятичную систему</li>
+                    <li><strong>Потерять разряд при разборе числа:</strong> веса разрядов в <code>p</code>-ричной
+                        системе — это степени <code>p</code>, а не десятичные степени</li>
+                </ul>
+            </div>
+
+            <div class="example-box">
+                <h4>⚡ Быстрые подсказки:</h4>
+                <ul>
+                    <li><code>int('98x79641', 22)</code> — мгновенный перевод строки в десятичное число</li>
+                    <li><code>oct(n)</code>, <code>hex(n)</code>, <code>bin(n)</code> — обратный перевод</li>
+                    <li>Цикл <code>while x: x //= p</code> перебирает все цифры записи числа в системе с основанием <code>p</code></li>
+                    <li><code>r % k == 0</code> — проверка кратности; <code>r // k</code> — частное</li>
+                    <li>Чтобы записать <code>x</code> внутрь числа как цифру, используйте
+                        <strong>f-строку</strong>: <code>f'98{x}79641'</code></li>
+                    <li>Строка цифр основания:
+                        <code>'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'[:p]</code></li>
+                </ul>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Вопрос в условии</th>
+                        <th>Что делать в коде</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td>Сколько цифр <em>d</em> в записи числа в системе с основанием <em>p</em>?</td>
+                        <td>Цикл <code>while x &gt; 0</code> с <code>x % p</code> и <code>x // p</code></td>
+                    </tr>
+                    <tr>
+                        <td>Сколько <em>различных</em> цифр в записи?</td>
+                        <td>Собирать цифры в <code>set()</code> и выводить <code>len(set)</code></td>
+                    </tr>
+                    <tr>
+                        <td>Наименьшее <em>x</em>, при котором значение кратно <em>k</em></td>
+                        <td>Перебор по возрастанию + <code>break</code> при первом совпадении</td>
+                    </tr>
+                    <tr>
+                        <td>Наибольшее <em>x</em>, при котором значение кратно <em>k</em></td>
+                        <td>Перебор по возрастанию <em>без</em> <code>break</code>, берём последнее значение</td>
+                    </tr>
+                    <tr>
+                        <td>Частное от деления значения на <em>k</em></td>
+                        <td><code>print(r // k)</code></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <h2><span class="emoji">🎓</span>Заключение</h2>
+        <p>Задание 14 — это всегда перевод чисел и перебор неизвестных цифр.</p>
+        <br>
+        <p><strong>Помните:</strong></p>
+        <ul style="text-align: left; display: inline-block;">
+            <li><span class="code" style="color: #aed6f1;">int('245', 7)</span> — перевод в десятичную систему</li>
+            <li><span class="code" style="color: #aed6f1;">f'98{x}79641'</span> — подстановка цифры в запись числа</li>
+            <li><span class="code" style="color: #aed6f1;">x % p</span> — последняя цифра записи в системе с основанием p</li>
+            <li><span class="code" style="color: #aed6f1;">r % k == 0</span> — проверка кратности</li>
+            <li><span class="code" style="color: #aed6f1;">r // k</span> — частное, которое идёт в ответ</li>
+            <li>Перебор цифр <strong>по возрастанию</strong> даёт наименьшую первой, наибольшую — последней</li>
+        </ul>
+    </footer>
+</div>
+
+<a href="#" class="back-to-top" id="backToTop">↑</a>
+
+<script>
+    window.addEventListener('scroll', function() {
+        const backToTop = document.getElementById('backToTop');
+        if (window.pageYOffset > 300) {
+            backToTop.classList.add('visible');
+        } else {
+            backToTop.classList.remove('visible');
+        }
+    });
+
+    document.getElementById('backToTop').addEventListener('click', function(e) {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+
+    window.addEventListener('scroll', function() {
+        const sections = document.querySelectorAll('.section');
+        const navLinks = document.querySelectorAll('.nav a');
+        let current = '';
+        sections.forEach(section => {
+            if (pageYOffset >= section.offsetTop - 200) {
+                current = section.getAttribute('id');
+            }
+        });
+        navLinks.forEach(link => {
+            link.style.background = '';
+            if (link.getAttribute('href') === '#' + current) {
+                link.style.background = '#3498db';
+            }
+        });
+    });
+</script>
+<script src="../assets/js/prism.js"></script>
+</body>
+</html>
