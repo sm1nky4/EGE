@@ -1,14 +1,7 @@
 for n in range(1, 10000):
     binary = bin(n)[2:]
-    place = 0
-    one1 = 0
-    one2 = 0
-    for i in range(len(binary)):
-        place = i + 1
-        if place % 2 == 0 and binary[i] == '1':
-            one1 += 1
-        elif place % 2 != 0 and binary[i] == '0':
-            one2 += 1
+    one1 = binary[1::2].count('1')
+    one2 = binary[::2].count('0')
     b = abs(one1 - one2)
     if b == 5:
         print(n)

@@ -3,18 +3,12 @@ from itertools import *
 k = 0
 b = '1357'
 c = '2468'
-a = '12345678'
 for i in product(b, c, b, c, b, c, b, c, b, c, b):
     num = ''.join(i)
     if (num.count('1') <= 4 and num.count('2') <= 4 and num.count('3') <= 4 and num.count('4') <= 4
             and num.count('5') <= 4 and num.count('6') <= 4 and num.count('7') <= 4 and num.count('8') <= 4):
         k += 1
-for i in product(c, b, c, b, c, b, c, b, c, b, c):
-    num = ''.join(i)
-    if (num.count('1') <= 4 and num.count('2') <= 4 and num.count('3') <= 4 and num.count('4') <= 4
-            and num.count('5') <= 4 and num.count('6') <= 4 and num.count('7') <= 4 and num.count('8') <= 4):
-        k += 1
-print(k)
+print(k*2)
 answer = 8200800
 
 #
